@@ -1,10 +1,11 @@
 # routers/artisans.py
 from fastapi import APIRouter, HTTPException, status, Depends
 from fastapi import File, UploadFile, Form
+import uuid
 from schemas.artisan_schemas import ArtisanSignup
 from schemas.user_schemas import UserResponse
 from auth_utils import get_password_hash, get_current_active_user
-from database import fake_users_db
+from database import fake_users_db, artisan_db
 from typing import Optional
 import re
 import os
@@ -115,7 +116,7 @@ def get_uploaded_documents(email: str, current_user: UserResponse = Depends(get_
     user = fake_users_db[email]
 
     # Only allow the artisan themselves or an admin to view the document info
-    if current_user.email != email and current_user.role != "admin":
+    if current_user.email is not email and current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Not authorized to view these documents")
 
     documents = user.get("documents")
@@ -128,3 +129,39 @@ def get_uploaded_documents(email: str, current_user: UserResponse = Depends(get_
     }
 
 
+# CRUD OPERATions created by Kayoode Johnnson
+@router.get("/artisan")
+async def get_all_artisan():
+    return artisan_db
+
+# Create artisan
+@router.post("/artisan")
+def create_artisan(artisan: ArtisanSignup):
+    id = artisan.id = len(artisan_db) + 1
+    details = artisan.model_dump()
+    return {
+        'Message' : "Artisan Created Successfully",
+        "details" : details
+    }
+
+#Update artisan details
+@router.patch("/artisan/{id}")
+def update_artisan(id: uuid, artisan: artisan_signup):
+    id = artisan.id
+    if id not in artisan_db:
+        raise HTTPException(status_code=404, detail="Artisan not found")
+    details = artisan_db[id] = artisan.model_dump()
+    return {
+        'Message': "Artisan Updated Successfully",
+        "artisan": details
+    }
+
+# Delete artisan
+@router.delete("/artisan/{id}")
+async def delete_artisan(id: uuid):
+    if id not in artisan_db:
+        raise HTTPException(status_code=404, detail="Artisan not found")
+    del artisan_db[id]
+    return {
+        'Message': "Artisan Deleted Successfully"
+    }

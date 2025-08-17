@@ -34,3 +34,5 @@ def delete_user_by_email(email: str) -> bool:
         del fake_users_db[email]
         return True
     return False
+
+artisan_db = {}

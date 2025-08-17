@@ -1,9 +1,11 @@
 # schemas/artisan_schemas.py
 from pydantic import BaseModel, EmailStr, Field
+from uuid import UUID
 from typing import Literal, Optional
 
 
 class ArtisanSignup(BaseModel):
+    id: UUID
     full_name: str = Field(min_length=3, example="John Doe")
     email: EmailStr = Field(example="artisan@fixion.com")
     phone_number: str = Field(min_length=11, max_length=15, example="08012345678")
